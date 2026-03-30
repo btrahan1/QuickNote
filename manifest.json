@@ -1,0 +1,16 @@
+{
+  "name": "QuickNote",
+  "short_name": "QuickNote",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0c0a09",
+  "theme_color": "#fbbf24",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

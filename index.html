@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QuickNote</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #fbbf24; /* Warm Gold for Notes */
+            --accent: #f59e0b;
+            --bg: #0c0a09;
+            --card-bg: rgba(41, 37, 36, 0.4);
+            --text: #fafaf9;
+            --text-muted: #a8a29e;
+            --glow: rgba(251, 191, 36, 0.4);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+            color: var(--text);
+            padding: 40px 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3.5rem;
+            letter-spacing: 4px;
+            margin: 0;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px var(--glow));
+        }
+
+        .version {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: -5px;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        /* The Big Mic Button */
+        .mic-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mic-btn {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mic-btn::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .mic-btn.listening {
+            transform: scale(0.95);
+            background: var(--primary);
+            border-color: #fff;
+        }
+
+        .mic-btn.listening::before {
+            opacity: 1;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        .status {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            height: 1.5em;
+        }
+
+        /* Note List */
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: all 0.2s;
+            cursor: pointer;
+            animation: slide-in 0.3s ease-out;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .note-card:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .note-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 12px;
+        }
+
+        .note-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:active {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Toast for Clipboard */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>QUICK NOTE</h1>
+            <div class="version">V1.0</div>
+        </header>
+
+        <div class="mic-section">
+            <button id="micBtn" class="mic-btn">🎙️</button>
+            <div id="status" class="status">Tap to speak</div>
+        </div>
+
+        <div id="noteList" class="note-list">
+            <!-- Notes injected here -->
+        </div>
+    </div>
+
+    <div id="toast" class="toast">COPIED TO CLIPBOARD</div>
+
+    <script>
+        const noteList = document.getElementById('noteList');
+        const micBtn = document.getElementById('micBtn');
+        const status = document.getElementById('status');
+        const toast = document.getElementById('toast');
+        let notes = JSON.parse(localStorage.getItem('quicknotes') || '[]');
+
+        function saveNotes() {
+            localStorage.setItem('quicknotes', JSON.stringify(notes));
+            renderNotes();
+        }
+
+        function renderNotes() {
+            if (notes.length === 0) {
+                noteList.innerHTML = '<div class="empty-state">No notes yet. Just say something! 🎙️</div>';
+                return;
+            }
+
+            noteList.innerHTML = '';
+            notes.forEach((note, index) => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.onclick = () => copyToClipboard(note.text);
+                
+                const timeStr = new Date(note.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+                
+                card.innerHTML = `
+                    <div class="note-text">${note.text}</div>
+                    <div class="note-footer">
+                        <div class="note-time">${timeStr}</div>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteNote(${index})">DELETE</button>
+                    </div>
+                `;
+                noteList.appendChild(card);
+            });
+        }
+
+        function addNote(text) {
+            if (!text.trim()) return;
+            notes.unshift({
+                text: text.trim(),
+                time: Date.now()
+            });
+            saveNotes();
+            if (window.navigator.vibrate) window.navigator.vibrate(20);
+        }
+
+        function deleteNote(index) {
+            if (window.navigator.vibrate) window.navigator.vibrate(10);
+            notes.splice(index, 1);
+            saveNotes();
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                toast.classList.add('show');
+                if (window.navigator.vibrate) window.navigator.vibrate(30);
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        // Web Speech API
+        let recognition;
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                micBtn.classList.add('listening');
+                status.innerText = "Listening...";
+                if (window.navigator.vibrate) window.navigator.vibrate(50);
+            };
+
+            recognition.onresult = (event) => {
+                const text = event.results[0][0].transcript;
+                addNote(text);
+                status.innerText = "Note Captured!";
+                setTimeout(() => status.innerText = "Tap to speak", 2000);
+            };
+
+            recognition.onerror = (err) => {
+                console.error('Speech recognition error', err);
+                stopListening();
+                status.innerText = "Error - Try again";
+            };
+
+            recognition.onend = () => stopListening();
+        }
+
+        function startListening() {
+            if (!recognition) {
+                alert("Speech recognition not supported on this browser.");
+                return;
+            }
+            recognition.start();
+        }
+
+        function stopListening() {
+            if (recognition) recognition.stop();
+            micBtn.classList.remove('listening');
+        }
+
+        micBtn.onclick = () => {
+            if (micBtn.classList.contains('listening')) stopListening();
+            else startListening();
+        };
+
+        // Initial Render
+        renderNotes();
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
